@@ -59,6 +59,7 @@ Every pull request runs [luacheck](https://github.com/lunarmodules/luacheck) and
 
 - The dungeon countdown is the client's 40 seconds, not a time read from the server.
 - If you open the game with an invitation already up (after `/reload`), the dungeon window gets no bar until the next proposal.
+- Any timer bar on these two windows is taken for another addon's and hidden while the countdown shows. The client itself puts none there.
 - Only the 3.3.5a client. Later clients changed these windows.
 
 ## Development
