@@ -14,8 +14,8 @@ When a queue pops, the game asks you to enter, but it does not show how long you
 
 ## What it does
 
-- **A countdown bar** along the bottom of the invitation: yellow, with a spark at its end, and red from 15 seconds down. The time left is written under the window.
-- **The seconds on the Enter button**: `Enter Battle (37)`, `Enter Dungeon (12)`.
+- **A countdown bar** on the bottom edge of the invitation's border: yellow, with a spark at its end, and red from 15 seconds down. The time left is written under the window, outlined so it reads over any ground; while another popup hangs right below, it is left out there so it never lands on that popup.
+- **The seconds on the Enter button**: `Enter Battle (37)`, `Enter Dungeon (12)`. The button only grows while counting, so its edges do not move under the mouse, and at zero it drops the number, as the server may still take a late click.
 - **No Leave Queue button** on the invitation. Enter sits alone in the middle. To leave the queue, use the menu of the minimap eye, as before.
 - **One bar per window.** If KPack or Leatrix Plus put their own timer bar on the same window, it is hidden while this one shows. Their settings are not touched.
 
