@@ -1,34 +1,36 @@
 # QueueCountdown
 
-Shows how long you have left to enter when a battleground, arena or dungeon queue pops, and takes away the Leave Queue button so you never click it by mistake. For WoW 3.3.5a (Wrath of the Lich King).
+When a battleground, arena or dungeon queue pops, QueueCountdown shows how long you have left to enter. It also hides the Leave Queue button, so you can't click it by mistake.
 
-[![CI](https://github.com/zxxdev/QueueCountdown/actions/workflows/ci.yml/badge.svg)](https://github.com/zxxdev/QueueCountdown/actions/workflows/ci.yml)
+**For WoW 3.3.5a (Wrath of the Lich King).**
+
 [![Latest release](https://img.shields.io/github/v/release/zxxdev/QueueCountdown)](https://github.com/zxxdev/QueueCountdown/releases/latest)
 [![License: PolyForm Strict 1.0.0](https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-blue)](LICENSE)
 
-Screenshots from the game come with the first release.
-
 ## What it does
 
-- **A countdown bar** on the queue window: yellow, and red for the last 15 seconds. The time left is written under the window.
+- **A countdown bar** along the bottom of the queue window. It turns red in the last 15 seconds, and the time left is also written just below the window.
 - **The seconds on the Enter button**: `Enter Battle (37)`, `Enter Dungeon (12)`.
-- **No Leave Queue button.** Enter sits alone in the middle. You can still leave the queue from the minimap eye, as always.
-- **Only one timer.** If KPack or Leatrix Plus show their own timer on the same window, it is hidden while this one shows.
+- **No double timers.** If KPack or Leatrix Plus also put a timer on the window, theirs is hidden while this one shows.
 
-Works on the battleground and arena invitation and on the "dungeon is ready" window.
+You can still leave the queue the usual way: right-click the queue icon on the minimap.
 
 ## Install
 
-1. Download `QueueCountdown-<version>.zip` from the [latest release](https://github.com/zxxdev/QueueCountdown/releases/latest).
-2. Unzip it into `Interface/AddOns` in your game folder.
-3. Start the game, or type `/reload`.
+1. Download **QueueCountdown-&lt;version&gt;.zip** from the [latest release](https://github.com/zxxdev/QueueCountdown/releases/latest) (not the "Source code" files).
+2. Unzip it into the `Interface\AddOns` folder inside your WoW folder. You should now have `Interface\AddOns\QueueCountdown`.
+3. Restart the game. When you update, `/reload` is enough.
 
 There is nothing to set up.
 
 ## Good to know
 
-- The game does not say how long a dungeon invitation lasts, so the bar counts the usual 40 seconds. Some servers wait a few seconds more: the bar may reach zero while you can still enter.
-- After a `/reload` with a dungeon invitation already up, the bar shows from the next one.
+- The game does not say how long a dungeon invitation lasts, so the bar counts the usual 40 seconds. Some servers give you a few more seconds, so you may still be able to enter after the bar hits zero.
+- If you `/reload` while a dungeon invitation is open, that one has no bar. The next one will.
+
+## Problems?
+
+Found a bug? Tell us in the [issues](https://github.com/zxxdev/QueueCountdown/issues).
 
 ## License
 
