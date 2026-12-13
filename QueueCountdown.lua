@@ -47,6 +47,7 @@ local countdowns = {} -- window -> its countdown
 local counting = 0
 local views = {} -- window -> { bar, spark, label }, kept for the next invitation
 local longestWait = {} -- battlefield index -> longest time left seen for it
+local waitEnds = {} -- battlefield index -> when that invitation runs out
 local tick -- the clock, below
 
 ---------------------------------------------------------------------------
@@ -280,10 +281,17 @@ local function readBattlefield(countdown, now)
     countdown.reading = seconds
     countdown.deadline = seconds > 0 and now + seconds + IN_SECOND or now
 
+    -- The whole wait is kept while the window is hidden and shown again, but
+    -- not past the end of that invitation: one that ran out unseen must not
+    -- set the length of the next.
     local index = countdown.index
+    if longestWait[index] and now > waitEnds[index] + 1 then
+        longestWait[index] = nil
+    end
     if seconds + IN_SECOND > (longestWait[index] or 0) then
         longestWait[index] = seconds + IN_SECOND
     end
+    waitEnds[index] = countdown.deadline
     if countdown.length ~= longestWait[index] then
         countdown.length = longestWait[index]
         countdown.view.bar:SetMinMaxValues(0, countdown.length)

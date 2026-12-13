@@ -220,6 +220,17 @@ describe("battleground invitation", function()
         assert.are.equal("Enter Battle (69)", _G.StaticPopup1Button1:GetText())
     end)
 
+    it("does not let an invitation that ran out unseen set the length of the next", function()
+        local client = loaded()
+        local popup = client:inviteBattlefield(1, 120)
+        client:run(5)
+        popup:Hide() -- closed, and left to run out
+        client:run(120)
+        client:inviteBattlefield(1, 90) -- before the game says "none" for it
+        local _, longest = barOf(client, popup):GetMinMaxValues()
+        assert.are.equal(90.5, longest)
+    end)
+
     it("does not jump when the game shows the same invitation again", function()
         local client = loaded()
         local popup = client:inviteBattlefield(1, 80)
