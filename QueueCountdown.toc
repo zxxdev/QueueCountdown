@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: QueueCountdown
+## Notes: A countdown on the battleground, arena and dungeon invitations, and no Leave Queue button to click by mistake.
+## Author: zxxdev
+## X-Part-Of: Zxx
+## Version: 1.0.0
+## OptionalDeps: KPack, Leatrix_Plus
+QueueCountdown.lua
