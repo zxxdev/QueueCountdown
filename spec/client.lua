@@ -196,6 +196,10 @@ function Region:GetTextWidth()
     return #(self.text or "") * 7
 end
 
+function Region:SetFont(font, size, flags)
+    self.font = { font, size, flags }
+end
+
 function Region:SetTextColor(r, g, b)
     self.textColor = { r, g, b }
 end
@@ -280,6 +284,11 @@ function Client.new(options)
         end
     end
     _G.SecondsToTime = secondsToTime
+    _G.GameFontNormal = {
+        GetFont = function()
+            return "Fonts\\FRIZQT__.TTF", 12, ""
+        end,
+    }
     _G.ENTER_BATTLE = "Enter Battle"
     _G.LEAVE_QUEUE = "Leave Queue"
     _G.ENTER_DUNGEON = "Enter Dungeon"
@@ -350,12 +359,32 @@ end
 -- Popups (StaticPopup.lua and StaticPopup.xml of the client)
 ---------------------------------------------------------------------------
 
+-- The popups on screen, in the order they hang from each other
+-- (StaticPopup_SetUpPosition and StaticPopup_CollapseTable).
+local function setUpPosition(frame)
+    for _, shown in ipairs(_G.StaticPopup_DisplayedFrames) do
+        if shown == frame then
+            return
+        end
+    end
+    table.insert(_G.StaticPopup_DisplayedFrames, frame)
+end
+
+local function collapseTable()
+    local shown = _G.StaticPopup_DisplayedFrames
+    while #shown > 0 and not shown[#shown]:IsShown() do
+        table.remove(shown)
+    end
+end
+
 function Client:makePopups()
     _G.STATICPOPUP_NUMDIALOGS = 4
+    _G.StaticPopup_DisplayedFrames = {}
     for i = 1, 4 do
         local popup = newRegion(self, "Frame", "StaticPopup" .. i, self.UIParent)
         popup.width = 320
         popup.shown = false
+        popup.scripts.OnHide = collapseTable
         local one = newRegion(self, "Button", "StaticPopup" .. i .. "Button1", popup)
         local two = newRegion(self, "Button", "StaticPopup" .. i .. "Button2", popup)
         one.width, two.width = 120, 120
@@ -411,6 +440,7 @@ function Client:makePopups()
         one:Show()
         dialog.which = which
         dialog.data = data
+        setUpPosition(dialog)
         dialog:Show()
         return dialog
     end
@@ -446,6 +476,7 @@ function Client:makeDungeonWindow()
     local popup = newRegion(self, "Frame", "LFDDungeonReadyPopup", self.UIParent)
     popup.width = 306
     popup.shown = false
+    popup.scripts.OnHide = collapseTable
     local dialog = newRegion(self, "Frame", "LFDDungeonReadyDialog", popup)
     dialog.width = 306
     newRegion(self, "Frame", "LFDDungeonReadyStatus", popup).shown = false
@@ -462,6 +493,7 @@ end
 function Client:proposeDungeon()
     _G.LFDDungeonReadyStatus:Hide()
     _G.LFDDungeonReadyDialog:Show()
+    setUpPosition(_G.LFDDungeonReadyPopup)
     _G.LFDDungeonReadyPopup:Show()
     self:fire("LFG_PROPOSAL_SHOW")
 end

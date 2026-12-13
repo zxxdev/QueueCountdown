@@ -27,8 +27,11 @@ local IN_SECOND = 0.5 -- a whole second read from the game is drawn as its middl
 local CATCH_UP = 0.5 -- while it corrects itself the bar runs this much faster or slower
 local GIVE_UP_AFTER = 30 -- seconds past zero to wait for an end that never came
 
+-- The bar lies on the bottom edge of the window's border: the client's
+-- dialog border ends 11 px from the bottom and 11-12 px from the sides.
 local BAR_HEIGHT = 5
-local BAR_INSET = 8
+local BAR_BOTTOM = 6
+local BAR_SIDE = 12
 local BAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
 local SPARK_TEXTURE = "Interface\\CastingBar\\UI-CastingBar-Spark"
 
@@ -54,18 +57,22 @@ local function newView(window)
     local bar = CreateFrame("StatusBar", nil, window)
     bar:SetStatusBarTexture(BAR_TEXTURE)
     bar:SetHeight(BAR_HEIGHT)
-    bar:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", BAR_INSET, BAR_INSET)
-    bar:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -BAR_INSET, BAR_INSET)
+    bar:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", BAR_SIDE, BAR_BOTTOM)
+    bar:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -BAR_SIDE, BAR_BOTTOM)
     bar:SetFrameLevel(window:GetFrameLevel() + 5)
 
+    -- Small enough to stay off the button above the bar.
     local spark = bar:CreateTexture(nil, "OVERLAY")
     spark:SetTexture(SPARK_TEXTURE)
     spark:SetBlendMode("ADD")
-    spark:SetSize(12, BAR_HEIGHT * 4)
+    spark:SetSize(10, 14)
 
-    -- Under the window, so it never covers the buttons.
+    -- Under the window, so it never covers the buttons; outlined, so it
+    -- reads over snow and sky as well as over dark ground.
     local label = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    label:SetPoint("TOP", window, "BOTTOM", 0, -2)
+    local font, size = GameFontNormal:GetFont()
+    label:SetFont(font, size, "OUTLINE")
+    label:SetPoint("TOP", window, "BOTTOM", 0, -4)
 
     return { bar = bar, spark = spark, label = label }
 end
@@ -84,12 +91,44 @@ local function setWarning(view, warn)
     end
 end
 
--- The client's rule for a button: its minimum width, or the text's and some
--- room if the text does not fit.
-local function fitText(button, text, minWidth)
+-- A button is its minimum width, or the text's with 10 px on each side.
+-- While counting it only grows: digits are not all as wide, and a button
+-- whose edges move every second is a worse target.
+local function fitText(button, text, minWidth, onlyGrow)
     button:SetText(text)
-    local width = button:GetTextWidth()
-    button:SetWidth(width > minWidth and width + 20 or minWidth)
+    local width = button:GetTextWidth() + 20
+    if width < minWidth then
+        width = minWidth
+    end
+    if onlyGrow and width < button:GetWidth() then
+        width = button:GetWidth()
+    end
+    button:SetWidth(width)
+end
+
+-- The client hangs each new popup from the bottom of the one shown before it,
+-- right where the time left is written. While one hangs there, the time
+-- stays only on the Enter button.
+local function windowBelow(frame)
+    local shown = StaticPopup_DisplayedFrames
+    for i = 1, #shown - 1 do
+        if shown[i] == frame then
+            return shown[i + 1]:IsShown()
+        end
+    end
+    return false
+end
+
+local function placeLabel(countdown)
+    local frame = countdown.kind == "dungeon" and countdown.window:GetParent() or countdown.window
+    local label = countdown.view.label
+    if windowBelow(frame) then
+        if label:IsShown() then
+            label:Hide()
+        end
+    elseif not label:IsShown() then
+        label:Show()
+    end
 end
 
 local function paint(countdown, now)
@@ -110,13 +149,21 @@ local function paint(countdown, now)
 
     -- The number shown: the game's own for a battlefield, the bar's rounded
     -- up for a dungeon. Text is only written when that number changes.
+    -- At zero the window may still take a click (servers often wait a
+    -- little longer), so the button does not say "(0)".
     local whole = countdown.reading or ceil(left)
     if whole ~= countdown.shown then
         countdown.shown = whole
-        view.label:SetText(whole > 0 and SecondsToTime(whole) or "")
-        fitText(countdown.enter, countdown.enterText .. " (" .. whole .. ")", countdown.minWidth)
+        if whole > 0 then
+            view.label:SetText(SecondsToTime(whole))
+            fitText(countdown.enter, countdown.enterText .. " (" .. whole .. ")", countdown.minWidth, true)
+        else
+            view.label:SetText("")
+            fitText(countdown.enter, countdown.enterText, countdown.minWidth, true)
+        end
         setWarning(view, whole <= WARN_SECONDS)
     end
+    placeLabel(countdown)
 end
 
 ---------------------------------------------------------------------------
