@@ -2,7 +2,7 @@
 
 When a battleground, arena or dungeon queue pops, QueueCountdown shows how long you have left to enter. It also hides the Leave Queue button, so you can't click it by mistake.
 
-**For WoW 3.3.5a (Wrath of the Lich King).**
+**For World of Warcraft 3.3.5a (Wrath of the Lich King, build 12340).** Not made for Retail or the Classic clients.
 
 [![Latest release](https://img.shields.io/github/v/release/zxxdev/QueueCountdown)](https://github.com/zxxdev/QueueCountdown/releases/latest)
 [![License: PolyForm Strict 1.0.0](https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-blue)](LICENSE)
