@@ -1,3 +1,5 @@
+**English** · [Español](README.es.md)
+
 # QueueCountdown
 
 When a battleground, arena or dungeon queue pops, QueueCountdown shows how long you have left to enter. It also hides the Leave Queue button, so you can't click it by mistake.
